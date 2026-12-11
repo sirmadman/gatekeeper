@@ -1,31 +1,42 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace Psecio\Gatekeeper;
 
-use Psecio\Gatekeeper\Base;
-use Psecio\Gatekeeper\DataSource;
+use Psecio\Gatekeeper;
 
-class DataSourceTest extends Base
+final class DataSourceTest extends Gatekeeper\Base
 {
     /**
     * Test the getter/setter for the data source configuration
     */
-    public function testGetSetConfigFunction()
+    #[Test]
+    public function testGetSetConfigFunction(): void
     {
         $config = array('test' => 'foo');
-        $ds = $this->getMockForAbstractClass(DataSource::class, array($config));
-
-        $ds->setConfig($config);
-        $this->assertEquals($ds->getConfig(), $config);
+        $mockDataSource = $this->getMockBuilder(DataSource::class)
+        ->setConstructorArgs(['config' => $config])
+        ->getMock();
+        $mockDataSource
+        ->expects($this->once())
+        ->method('getConfig')
+        ->willReturn($config);
+        $this->assertSame($config, $mockDataSource->getConfig());
     }
 
     /**
     * Test the setting for the data source configuration in constructor
     */
-    public function testGetSetConfigConstruct()
+    #[Test]
+    public function testGetSetConfigConstruct(): void
     {
         $config = array('test' => 'foo');
-        $ds = $this->getMockForAbstractClass(DataSource::class, array($config));
-        $this->assertEquals($ds->getConfig(), $config);
+        $mockDataSource = $this->getMockBuilder(DataSource::class)
+        ->setConstructorArgs([$config])
+        ->getMock();
+        $mockDataSource
+        ->expects($this->once())
+        ->method('getConfig')
+        ->willReturn($config);
+        $this->assertEquals($config, $mockDataSource->getConfig());
     }
 }

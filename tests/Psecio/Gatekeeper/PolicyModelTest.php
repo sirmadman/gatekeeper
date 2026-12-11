@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace Psecio\Gatekeeper;
 
@@ -7,15 +7,16 @@ use Psecio\Gatekeeper\Base;
 use Psecio\Gatekeeper\DataSource\Stub;
 use Psecio\Gatekeeper\Exception\InvalidExpressionException;
 
-class PolicyModelTest extends Base
+final class PolicyModelTest extends Base
 {
     private PolicyModel $policy;
 
     public function setUp(): void
     {
-        $ds = $this->buildMock(true, 'save');
+        $ds = $this->buildStub(true, 'save');
         $this->policy = new PolicyModel($ds, ['id' => 1]);
     }
+
     public function tearDown(): void
     {
         unset($this->policy);
@@ -25,6 +26,7 @@ class PolicyModelTest extends Base
     * Test that the evaluation passes for a single object
     *  with the type defined (array index)
     */
+    #[Test]
     public function testPolicyEvaluateSingleObject(): void
     {
         $this->policy->load(['expression' => 'user.test == "foo"']);
@@ -39,6 +41,7 @@ class PolicyModelTest extends Base
     * Test that the evaluation passes with multiple objects
     *  with types defined (array index)
     */
+    #[Test]
     public function testPolicyEvaluateMultipleObject(): void
     {
         $this->policy->load([
@@ -56,9 +59,10 @@ class PolicyModelTest extends Base
     * Test that the resolution of type by classname works
     *  in expression evaluation
     */
+    #[Test]
     public function testPolicyEvaluateObjectByClassname(): void
     {
-        $ds = $this->buildMock(true);
+        $ds = $this->buildStub(true);
         $user = new UserModel($ds, ['username' => 'ccornutt']);
 
         $this->policy->load([
@@ -74,7 +78,8 @@ class PolicyModelTest extends Base
     *
     * @expectedException \Psecio\Gatekeeper\Exception\InvalidExpressionException
     */
-    public function testInvalidExpressionFailure()
+    #[Test]
+    public function testInvalidExpressionFailure(): void
     {
         $this->expectException(InvalidExpressionException::class);
         $this->policy->load([
@@ -90,9 +95,10 @@ class PolicyModelTest extends Base
     *
     * @expectedException \Psecio\Gatekeeper\Exception\InvalidExpressionException
     */
-    public function testFailureWhenNoPolicyLoaded()
+    #[Test]
+    public function testFailureWhenNoPolicyLoaded(): void
     {
-        $ds = $this->buildMock(true);
+        $ds = $this->buildStub(true);
         $policy = new PolicyModel($ds);
 
         $this->expectException(InvalidExpressionException::class);
@@ -104,18 +110,17 @@ class PolicyModelTest extends Base
     *  In this case, get a User's groups list and return just
     *  the names to see if a group exists/doesn't exist
     */
-    public function testPolicyEvaluateObjectWithFunction()
+    #[Test]
+    public function testPolicyEvaluateObjectWithFunction(): void
     {
-        $ds = $this->buildMock(true);
+        $ds = $this->buildStub(true);
         $groups = new GroupCollection($ds);
         $group = new GroupModel($ds, ['name' => 'group1']);
         $groups->add($group);
 
-        $ds = $this->getMockBuilder(Stub::class)
+        $ds = $this->getStubBuilder(Stub::class)
         ->setConstructorArgs(array(array()))
-        ->getMock();
-        $ds->method('fetch')
-        ->willReturn($groups->toArray(true));
+        ->getStub();
 
         $user = new UserModel($ds, ['username' => 'ccornutt42']);
 

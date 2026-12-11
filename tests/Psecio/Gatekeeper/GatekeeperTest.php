@@ -1,13 +1,11 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace Psecio\Gatekeeper;
 
-use Psecio\Gatekeeper\Base;
-use Psecio\Gatekeeper\DataSource\Stub;
-use Psecio\Gatekeeper\Restrict\Ip;
+use Psecio\Gatekeeper;
 use InvalidArgumentException;
 
-class GatekeeperTest extends Base
+final class GatekeeperTest extends Gatekeeper\Base
 {
     public function setUp(): void
     {
@@ -19,35 +17,38 @@ class GatekeeperTest extends Base
     }
 
     /**
-     * Test the getter/setter for datasources
-     */
-    public function testGetSetDatasource()
+    * Test the getter/setter for datasources
+    */
+    #[Test]
+    public function testGetSetDatasource(): void
     {
-        $ds = $this->getMockBuilder(Stub::class)
-            ->disableOriginalConstructor()
-            ->onlyMethods(array('find', 'delete'))
-            ->getMock();
+        $ds = $this->getStubBuilder(Gatekeeper\DataSource\Stub::class)
+        ->disableOriginalConstructor()
+        ->onlyMethods(array('find', 'delete'))
+        ->getStub();
 
-        Gatekeeper::setDatasource($ds);
-        $this->assertEquals(Gatekeeper::getDatasource(), $ds);
+        Gatekeeper\Gatekeeper::setDatasource($ds);
+        $this->assertEquals(Gatekeeper\Gatekeeper::getDatasource(), $ds);
     }
 
     /**
-     * Test the enable/disable of throttling
-     */
-    public function testEnableDisableThrottle()
+    * Test the enable/disable of throttling
+    */
+    #[Test]
+    public function testEnableDisableThrottle(): void
     {
-        Gatekeeper::disableThrottle();
-        $this->assertFalse(Gatekeeper::throttleStatus());
+        Gatekeeper\Gatekeeper::disableThrottle();
+        $this->assertFalse(Gatekeeper\Gatekeeper::throttleStatus());
 
-        Gatekeeper::enableThrottle();
-        $this->assertTrue(Gatekeeper::throttleStatus());
+        Gatekeeper\Gatekeeper::enableThrottle();
+        $this->assertTrue(Gatekeeper\Gatekeeper::throttleStatus());
     }
 
     /**
-     * Test getting the user's throttle information (model instance)
-     */
-    // public function testGetUserThrottle()
+    * Test getting the user's throttle information (model instance)
+    */
+    #[Test]
+    // public function testGetUserThrottle(): void
     // {
     //     $userId = 42;
 
@@ -73,42 +74,46 @@ class GatekeeperTest extends Base
     // }
 
     /**
-     * Test that a restriction is correctly made
-     */
-    public function testCreateRestriction()
+    * Test that a restriction is correctly made
+    */
+    #[Test]
+    public function testCreateRestriction(): void
     {
-        Gatekeeper::restrict('ip', array());
-        $restrict = Gatekeeper::getRestrictions();
+        Gatekeeper\Gatekeeper::restrict('ip', array());
+        $restrict = Gatekeeper\Gatekeeper::getRestrictions();
         $this->assertCount(1, $restrict);
-        $this->assertTrue($restrict[0] instanceof Ip);
+        $this->assertTrue($restrict[0] instanceof Gatekeeper\Restrict\Ip);
     }
 
     /**
-     * Test the creation of an invalid (not found) restriction
-     *
-     * @expectedException \InvalidArgumentException
-     */
-    public function testCreateInvalidRestriction()
+    * Test the creation of an invalid (not found) restriction
+    *
+    * @expectedException \InvalidArgumentException
+    */
+    #[Test]
+    public function testCreateInvalidRestriction(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        Gatekeeper::restrict('foobar', array());
+        Gatekeeper\Gatekeeper::restrict('foobar', array());
     }
 
     /**
-     * Test the hash equality checking
-     */
-    public function testHashEqualsValid()
+    * Test the hash equality checking
+    */
+    #[Test]
+    public function testHashEqualsValid(): void
     {
-        $hash = hash('sha256', mt_rand());
+        $hash = hash('sha256', strval(mt_rand()));
         $this->assertTrue(hash_equals($hash, $hash));
     }
 
     /**
-     * Test that false is returned when the hashes are different lengths
-     */
-    public function testHashEqualsDifferentLength()
+    * Test that false is returned when the hashes are different lengths
+    */
+    #[Test]
+    public function testHashEqualsDifferentLength(): void
     {
-        $hash = sha1(mt_rand());
-        $this->assertFalse(hash_equals($hash, md5(mt_rand())));
+        $hash = hash('sha256', strval(mt_rand()));
+        $this->assertFalse(hash_equals($hash, md5(strval(mt_rand()))));
     }
 }

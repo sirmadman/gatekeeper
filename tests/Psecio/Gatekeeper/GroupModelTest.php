@@ -1,26 +1,30 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace Psecio\Gatekeeper;
 
-class GroupModelTest extends \Psecio\Gatekeeper\Base
+use Psecio\Gatekeeper;
+
+final class GroupModelTest extends Gatekeeper\Base
 {
     /**
-     * Test the addition of a user by ID to a group
-     */
-    public function testAddUserByIdValid()
+    * Test the addition of a user by ID to a group
+    */
+    #[Test]
+    public function testAddUserByIdValid(): void
     {
-        $ds = $this->buildMock(true, 'save');
+        $ds = $this->buildStub(true, 'save');
         $group = new GroupModel($ds, array('id' => 1234));
 
         $this->assertTrue($group->addUser(1));
     }
 
     /**
-     * Test the addiiton of a user by model to a group
-     */
-    public function testAddUserByModelValid()
+    * Test the addiiton of a user by model to a group
+    */
+    #[Test]
+    public function testAddUserByModelValid(): void
     {
-        $ds = $this->buildMock(true, 'save');
+        $ds = $this->buildStub(true, 'save');
         $group = new GroupModel($ds, array('id' => 1234));
         $user = new UserModel($ds, array('id' => 1234));
 
@@ -28,34 +32,37 @@ class GroupModelTest extends \Psecio\Gatekeeper\Base
     }
 
     /**
-     * Test that a return of false is given when the group is invalid
-     *     (missing an ID)
-     */
-    public function testAddUserInvalidGroup()
+    * Test that a return of false is given when the group is invalid
+    *     (missing an ID)
+    */
+    #[Test]
+    public function testAddUserInvalidGroup(): void
     {
-        $ds = $this->buildMock(true, 'save');
+        $ds = $this->buildStub(true, 'save');
         $group = new GroupModel($ds);
 
         $this->assertFalse($group->addUser(1));
     }
 
     /**
-     * Test adding a permission by ID
-     */
-    public function testAddPermissionByIdValid()
+    * Test adding a permission by ID
+    */
+    #[Test]
+    public function testAddPermissionByIdValid(): void
     {
-        $ds = $this->buildMock(true, 'save');
+        $ds = $this->buildStub(true, 'save');
         $group = new GroupModel($ds, array('id' => 1234));
 
         $this->assertTrue($group->addPermission(1));
     }
 
     /**
-     * Test adding a permission by a model instance
-     */
-    public function testAddPermissionByModelValid()
+    * Test adding a permission by a model instance
+    */
+    #[Test]
+    public function testAddPermissionByModelValid(): void
     {
-        $ds = $this->buildMock(true, 'save');
+        $ds = $this->buildStub(true, 'save');
         $group = new GroupModel($ds, array('id' => 1234));
         $perm = new PermissionModel($ds, array('id' => 1234));
 
@@ -63,31 +70,35 @@ class GroupModelTest extends \Psecio\Gatekeeper\Base
     }
 
     /**
-     * Test adding a permission by ID on an invalid group
-     */
-    public function testAddPermissionByIdInvalid()
+    * Test adding a permission by ID on an invalid group
+    */
+    #[Test]
+    public function testAddPermissionByIdInvalid(): void
     {
-        $ds = $this->buildMock(true, 'save');
+        $ds = $this->buildStub(true, 'save');
         $group = new GroupModel($ds);
 
         $this->assertFalse($group->addPermission(1));
     }
 
     /**
-     * Test that a user is in a group
-     */
-    public function testUserInGroup()
+    * Test that a user is in a group
+    */
+    #[Test]
+    public function testUserInGroup(): void
     {
         $data = array(
             array('name' => 'group1', 'id' => 1234)
         );
         $ds = $this->getMockBuilder('\Psecio\Gatekeeper\DataSource\Mysql')
-            ->disableOriginalConstructor()
-            ->onlyMethods(array('fetch'))
-            ->getMock();
+        ->disableOriginalConstructor()
+        ->onlyMethods(array('fetch'))
+        ->getMock();
 
-        $ds->method('fetch')
-            ->willReturn($data);
+        $ds
+        ->expects($this->once())
+        ->method('fetch')
+        ->willReturn($data);
 
         $group = new GroupModel($ds);
 
@@ -95,17 +106,20 @@ class GroupModelTest extends \Psecio\Gatekeeper\Base
     }
 
     /**
-     * Test adding a child by group model instance
-     */
-    public function testAddChild()
+    * Test adding a child by group model instance
+    */
+    #[Test]
+    public function testAddChild(): void
     {
         $ds = $this->getMockBuilder('\Psecio\Gatekeeper\DataSource\Mysql')
-            ->disableOriginalConstructor()
-            ->onlyMethods(array('save'))
-            ->getMock();
+        ->disableOriginalConstructor()
+        ->onlyMethods(array('save'))
+        ->getMock();
 
-        $ds->method('save')
-            ->willReturn(true);
+        $ds
+        ->expects($this->once())
+        ->method('save')
+        ->willReturn(true);
 
         $group1 = new GroupModel($ds, array('id' => 1234));
         $group2 = new GroupModel($ds);
@@ -114,14 +128,15 @@ class GroupModelTest extends \Psecio\Gatekeeper\Base
     }
 
     /**
-     * Test that false is returned when you try to add a child to a
-     *     group not yet loaded
-     */
-    public function testAddChildNoId()
+    * Test that false is returned when you try to add a child to a
+    *     group not yet loaded
+    */
+    #[Test]
+    public function testAddChildNoId(): void
     {
-        $ds = $this->getMockBuilder('\Psecio\Gatekeeper\DataSource\Mysql')
-            ->disableOriginalConstructor()
-            ->getMock();
+        $ds = $this->getStubBuilder(Gatekeeper\DataSource\Mysql::class)
+        ->disableOriginalConstructor()
+        ->getStub();
 
         $group1 = new GroupModel($ds);
         $group2 = new GroupModel($ds);
@@ -130,61 +145,76 @@ class GroupModelTest extends \Psecio\Gatekeeper\Base
     }
 
     /**
-     * Remove a valid child of the group by ID
-     */
-    public function testRemoveChildByIdValid()
+    * Remove a valid child of the group by ID
+    */
+    #[Test]
+    public function testRemoveChildByIdValid(): void
     {
-        $ds = $this->getMockBuilder('\Psecio\Gatekeeper\DataSource\Stub')
-            ->disableOriginalConstructor()
-            ->onlyMethods(array('find', 'delete'))
-            ->getMock();
+        $ds = $this->getMockBuilder(Gatekeeper\DataSource\Stub::class)
+        ->disableOriginalConstructor()
+        ->onlyMethods(array('find', 'delete'))
+        ->getMock();
 
         $group = new GroupModel($ds, array('id' => 1234));
-        $ds->method('find')->willReturn($group);
-        $ds->method('delete')->willReturn(true);
+        $ds
+        ->expects($this->once())
+        ->method('find')
+        ->willReturn($group);
+        $ds
+        ->method('delete')
+        ->willReturn(true);
 
         $this->assertTrue($group->removeChild(1));
     }
 
     /**
-     * Remove a valid child of the group by model instance
-     */
-    public function testRemoveChildByModelValid()
+    * Remove a valid child of the group by model instance
+    */
+    #[Test]
+    public function testRemoveChildByModelValid(): void
     {
-        $ds = $this->getMockBuilder('\Psecio\Gatekeeper\DataSource\Stub')
-            ->disableOriginalConstructor()
-            ->onlyMethods(array('find', 'delete'))
-            ->getMock();
+        $ds = $this->getMockBuilder(Gatekeeper\DataSource\Stub::class)
+        ->disableOriginalConstructor()
+        ->onlyMethods(array('find', 'delete'))
+        ->getMock();
 
         $group1 = new GroupModel($ds, array('id' => 1234));
         $group2 = new GroupModel($ds, array('id' => 4321));
 
-        $ds->method('find')->willReturn($group1);
-        $ds->method('delete')->willReturn(true);
+        $ds
+        ->expects($this->once())
+        ->method('find')
+        ->willReturn($group1);
+        $ds
+        ->expects($this->once())
+        ->method('delete')
+        ->willReturn(true);
 
         $this->assertTrue($group1->removeChild($group2));
     }
 
     /**
-     * Test the false return of tyring to remove a child when no ID
-     *     is set on the parent group
-     */
-    public function testRemoveChildNoId()
+    * Test the false return of tyring to remove a child when no ID
+    *     is set on the parent group
+    */
+    #[Test]
+    public function testRemoveChildNoId(): void
     {
-        $ds = $this->getMockBuilder('\Psecio\Gatekeeper\DataSource\Mysql')
-            ->disableOriginalConstructor()
-            ->getMock();
+        $ds = $this->getStubBuilder(Gatekeeper\DataSource\Mysql::class)
+        ->disableOriginalConstructor()
+        ->getStub();
 
         $group = new GroupModel($ds);
         $this->assertFalse($group->removeChild(1));
     }
 
-        /**
-     * Test that a group is not expired
-     */
-    public function testGroupNotExpired()
+    /**
+    * Test that a group is not expired
+    */
+    #[Test]
+    public function testGroupNotExpired(): void
     {
-        $ds = $this->buildMock(true);
+        $ds = $this->buildStub(true);
         $group = new GroupModel($ds, [
             'id' => 1234,
             'expire' => strtotime('+1 day')
@@ -194,11 +224,12 @@ class GroupModelTest extends \Psecio\Gatekeeper\Base
     }
 
     /**
-     * Test that a group is marked as expired
-     */
-    public function testGroupIsExpired()
+    * Test that a group is marked as expired
+    */
+    #[Test]
+    public function testGroupIsExpired(): void
     {
-        $ds = $this->buildMock(true);
+        $ds = $this->buildStub(true);
         $group = new GroupModel($ds, [
             'id' => 1234,
             'expire' => strtotime('-1 day')

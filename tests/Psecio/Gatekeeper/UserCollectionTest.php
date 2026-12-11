@@ -1,15 +1,16 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace Psecio\Gatekeeper;
 
-use Psecio\Gatekeeper\Base;
+use Psecio\Gatekeeper;
 
-class UserCollectionTest extends Base
+final class UserCollectionTest extends Gatekeeper\Base
 {
     /**
-     * Test the location of users of a group by ID
-     */
-    public function testFindUsersByGroupId()
+    * Test the location of users of a group by ID
+    */
+    #[Test]
+    public function testFindUsersByGroupId(): void
     {
         $groupId = 1;
         $return = array(
@@ -18,7 +19,7 @@ class UserCollectionTest extends Base
             array('username' => 'testuser3', 'email' => 'testuser3@gmail.com')
         );
 
-        $ds = $this->buildMock($return, 'fetch');
+        $ds = $this->buildStub($return, 'fetch');
         $users = new UserCollection($ds);
 
         $users->findByGroupId($groupId);

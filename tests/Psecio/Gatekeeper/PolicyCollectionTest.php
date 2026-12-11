@@ -1,20 +1,21 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace Psecio\Gatekeeper;
 
-class PolicyCollectionTest extends \Psecio\Gatekeeper\Base
+final class PolicyCollectionTest extends \Psecio\Gatekeeper\Base
 {
     /**
-     * Test the location of policies in the system
-     */
-    public function testFindPoliciesList()
+    * Test the location of policies in the system
+    */
+    #[Test]
+    public function testFindPoliciesList(): void
     {
         $return = array(
             array('name' => 'policy1', 'expression' => 'test expression'),
             array('name' => 'policy2', 'expression' => '"group1" in user.groups.getName()')
         );
 
-        $ds = $this->buildMock($return, 'fetch');
+        $ds = $this->buildStub($return, 'fetch');
         $policies = new PolicyCollection($ds);
 
         $policies->getList();
@@ -25,15 +26,16 @@ class PolicyCollectionTest extends \Psecio\Gatekeeper\Base
     }
 
     /**
-     * Test the location of policies in the system
-     */
-    public function testFindPoliciesListLimit()
+    * Test the location of policies in the system
+    */
+    #[Test]
+    public function testFindPoliciesListLimit(): void
     {
         $return = array(
             array('name' => 'policy1', 'expression' => 'test expression')
         );
 
-        $ds = $this->buildMock($return, 'fetch');
+        $ds = $this->buildStub($return, 'fetch');
         $policies = new PolicyCollection($ds);
 
         $policies->getList(1);

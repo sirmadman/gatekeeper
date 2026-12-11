@@ -1,17 +1,18 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace Psecio\Gatekeeper;
 
-use Psecio\Gatekeeper\Base;
+use Psecio\Gatekeeper;
 use Psecio\Gatekeeper\GroupCollection;
 use Psecio\Gatekeeper\GroupModel;
 
-class GroupCollectionTest extends Base
+final class GroupCollectionTest extends Gatekeeper\Base
 {
     /**
-     * Test the location and conversion of child groups into instances
-     */
-    public function testFindChildrenGroups()
+    * Test the location and conversion of child groups into instances
+    */
+    #[Test]
+    public function testFindChildrenGroups(): void
     {
         $groupId = 1;
         $return = array(
@@ -19,7 +20,7 @@ class GroupCollectionTest extends Base
             array('name' => 'group2', 'description' => 'Group #2')
         );
 
-        $ds = $this->buildMock($return, 'fetch');
+        $ds = $this->buildStub($return, 'fetch');
         $groups = new GroupCollection($ds);
 
         $groups->findChildrenByGroupId($groupId);

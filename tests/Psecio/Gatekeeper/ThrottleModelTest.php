@@ -1,17 +1,18 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace Psecio\Gatekeeper;
 
-use Psecio\Gatekeeper\Base;
+use Psecio\Gatekeeper;
 
-class ThrottleModelTest extends Base
+final class ThrottleModelTest extends Gatekeeper\Base
 {
     /**
     * Test the update of the login attempt properties on a throttle record
     */
-    public function testUpdateLoginAttempts()
+    #[Test]
+    public function testUpdateLoginAttempts(): void
     {
-        $ds = $this->buildMock(true, 'save');
+        $ds = $this->buildStub(true, 'save');
         $throttle = new ThrottleModel($ds, array('attempts' => 1));
 
         $throttle->updateAttempts();
@@ -22,9 +23,10 @@ class ThrottleModelTest extends Base
     /**
     * Test the changes made when a user is set back to allowed
     */
-    public function testSetUserToAllow()
+    #[Test]
+    public function testSetUserToAllow(): void
     {
-        $ds = $this->buildMock(true, 'save');
+        $ds = $this->buildStub(true, 'save');
         $throttle = new ThrottleModel(
             $ds,
             array('attempts' => 1, 'status' => ThrottleModel::STATUS_BLOCKED)
@@ -38,9 +40,10 @@ class ThrottleModelTest extends Base
     /**
     * Test that a user is allowed after the default timeout (1 minute) has passed
     */
-    public function testCheckDefaultTimeoutAllowUser()
+    #[Test]
+    public function testCheckDefaultTimeoutAllowUser(): void
     {
-        $ds = $this->buildMock(true, 'save');
+        $ds = $this->buildStub(true, 'save');
         $throttle = new ThrottleModel(
             $ds,
             array(
@@ -57,9 +60,10 @@ class ThrottleModelTest extends Base
     * Test that, when the status change time hasn't reached the timeout, no
     *     status change is made.
     */
-    public function testCheckDefaultTimeoutNoChange()
+    #[Test]
+    public function testCheckDefaultTimeoutNoChange(): void
     {
-        $ds = $this->buildMock(true, 'save');
+        $ds = $this->buildStub(true, 'save');
         $throttle = new ThrottleModel(
             $ds,
             array(
@@ -75,9 +79,10 @@ class ThrottleModelTest extends Base
     /**
     * Test that a user is allowed after the given timeout (-10 minutes) has passed
     */
-    public function testCheckInputTimeoutAllowUser()
+    #[Test]
+    public function testCheckInputTimeoutAllowUser(): void
     {
-        $ds = $this->buildMock(true, 'save');
+        $ds = $this->buildStub(true, 'save');
         $throttle = new ThrottleModel(
             $ds,
             array(
@@ -94,9 +99,10 @@ class ThrottleModelTest extends Base
     * Check that when the user has reached or gone over the number of attempts
     *     (default is 5) they're set to blocked
     */
-    public function testCheckAttemptsBlockUser()
+    #[Test]
+    public function testCheckAttemptsBlockUser(): void
     {
-        $ds = $this->buildMock(true, 'save');
+        $ds = $this->buildStub(true, 'save');
         $throttle = new ThrottleModel(
             $ds,
             array('attempts' => 6)
@@ -110,9 +116,10 @@ class ThrottleModelTest extends Base
     * Check that when the user hasn't reached or gone over the number of attempts
     *     (default is 5) they're not blocked
     */
-    public function testCheckAttemptsNotBlockUser()
+    #[Test]
+    public function testCheckAttemptsNotBlockUser(): void
     {
-        $ds = $this->buildMock(true, 'save');
+        $ds = $this->buildStub(true, 'save');
         $throttle = new ThrottleModel(
             $ds,
             array(
@@ -128,7 +135,8 @@ class ThrottleModelTest extends Base
     /**
     * Test that the find by user ID works correctly and populates the model
     */
-    public function testFindByUserId()
+    #[Test]
+    public function testFindByUserId(): void
     {
         $userId = 10;
         $data = array(
@@ -143,8 +151,9 @@ class ThrottleModelTest extends Base
         ->disableOriginalConstructor()
         ->onlyMethods(array('fetch'))
         ->getMock();
-
-        $ds->method('fetch')
+        $ds
+        ->expects($this->once())
+        ->method('fetch')
         ->willReturn($data);
 
         $throttle = new ThrottleModel($ds);

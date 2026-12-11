@@ -1,12 +1,13 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace Psecio\Gatekeeper;
 
-use Psecio\Gatekeeper\Base;
+use Psecio\Gatekeeper;
 
-class DotenvLoadTest extends Base
+class DotenvLoadTest extends Gatekeeper\Base
 {
-    public function testLoadConfig()
+    #[Test]
+    public function testLoadConfig(): void
     {
         $config = [
             'DB_USER' => 'username',
@@ -14,14 +15,15 @@ class DotenvLoadTest extends Base
             'DB_HOST' => 'localhost',
             'DB_NAME' => 'Gatekeeper',
         ];
-        $result = Gatekeeper::loadConfig($config);
+        $result = Gatekeeper\Gatekeeper::loadConfig($config);
         $this->assertIsArray($result);
     }
 
-    public function testLoadConfigEnv()
+    #[Test]
+    public function testLoadConfigEnv(): void
     {
         $config = [];
-        $result = Gatekeeper::loadConfig($config);
+        $result = Gatekeeper\Gatekeeper::loadConfig($config);
         $this->assertIsArray($result);
     }
 }

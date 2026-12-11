@@ -1,18 +1,14 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace Psecio\Gatekeeper\DataSource;
 
-//include_once __DIR__ . '/../MockPdo.php';
-//include_once __DIR__ . '/../MockModel.php';
-
-use Psecio\Gatekeeper\Base;
-use Psecio\Gatekeeper\MockPdo;
-use Psecio\Gatekeeper\MockModel;
+use Psecio\Gatekeeper;
 use Psecio\Gatekeeper\DataSource\Mysql;
 
-class MysqlTest extends Base
+class MysqlTest extends Gatekeeper\Base
 {
-    public function testCreatePdoOnConstruct()
+    #[Test]
+    public function testCreatePdoOnConstruct(): void
     {
         $config = array(
             'username' => 'foo',
@@ -20,12 +16,13 @@ class MysqlTest extends Base
             'name' => 'dbname',
             'host' => '127.0.0.1'
         );
-        $pdo = $this->getMockBuilder(MockPdo::class)->getMock();
+        $pdo = $this->getStubBuilder(Gatekeeper\MockPdo::class)
+        ->getStub();
 
-        $mysql = $this->getMockBuilder(Mysql::class)
+        $mysql = $this->getStubBuilder(Gatekeeper\DataSource\Mysql::class)
         ->setConstructorArgs(array($config, $pdo))
         ->onlyMethods(array('buildPdo'))
-        ->getMock();
+        ->getStub();
 
         $this->assertEquals($mysql->getDb(), $pdo);
     }
@@ -34,12 +31,13 @@ class MysqlTest extends Base
     * Test the getter/setter of the DB instance
     *     (just uses a basic object)
     */
-    public function testGetSetDatabaseInstance()
+    #[Test]
+    public function testGetSetDatabaseInstance(): void
     {
-        $mysql = $this->getMockBuilder(Mysql::class)
+        $mysql = $this->getStubBuilder(Gatekeeper\DataSource\Mysql::class)
         ->disableOriginalConstructor()
         ->onlyMethods(array('buildPdo'))
-        ->getMock();
+        ->getStub();
 
         $db = (object)array('test' => 'foo');
         $mysql->setDb($db);
@@ -50,17 +48,19 @@ class MysqlTest extends Base
     /**
     * Test getting the table name for the model instance
     */
-    public function testGetTableName()
+    #[Test]
+    public function testGetTableName(): void
     {
         $config = array();
-        $pdo = $this->getMockBuilder(MockPdo::class)->getMock();
+        $pdo = $this->getStubBuilder(Gatekeeper\MockPdo::class)
+        ->getStub();
 
-        $ds = $this->getMockBuilder(Mysql::class)
+        $ds = $this->getStubBuilder(Gatekeeper\DataSource\Mysql::class)
         ->setConstructorArgs(array($config, $pdo))
         ->onlyMethods(array('buildPdo'))
-        ->getMock();
+        ->getStub();
 
-        $mysql = $this->createMock(MockModel::class);
+        $mysql = $this->createMock(Gatekeeper\MockModel::class);
         $mysql
         ->expects($this->once())
         ->method('getTableName')

@@ -1,15 +1,16 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace Psecio\Gatekeeper;
 
-use Psecio\Gatekeeper\Base;
+use Psecio\Gatekeeper;
 
-class SecurityQuestionCollectionTest extends Base
+final class SecurityQuestionCollectionTest extends Gatekeeper\Base
 {
     /**
-     * Test the location of security questions of a user by ID
-     */
-    public function testFindQuestionsByUserId()
+    * Test the location of security questions of a user by ID
+    */
+    #[Test]
+    public function testFindQuestionsByUserId(): void
     {
         $userId = 1;
         $return = [
@@ -17,7 +18,7 @@ class SecurityQuestionCollectionTest extends Base
             ['name' => 'Ford', 'description' => 'Prefect', 'user_id' => $userId]
         ];
 
-        $ds = $this->buildMock($return, 'fetch');
+        $ds = $this->buildStub($return, 'fetch');
         $questions = new SecurityQuestionCollection($ds);
 
         $questions->findByUserId($userId);

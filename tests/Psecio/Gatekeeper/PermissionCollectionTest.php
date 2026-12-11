@@ -1,13 +1,16 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace Psecio\Gatekeeper;
 
-class PermissionCollectionTest extends \Psecio\Gatekeeper\Base
+use Psecio\Gatekeeper;
+
+final class PermissionCollectionTest extends Gatekeeper\Base
 {
     /**
-     * Test the location of permissions of a group by ID
-     */
-    public function testFindPermissionsByGroupId()
+    * Test the location of permissions of a group by ID
+    */
+    #[Test]
+    public function testFindPermissionsByGroupId(): void
     {
         $groupId = 1;
         $return = array(
@@ -15,7 +18,7 @@ class PermissionCollectionTest extends \Psecio\Gatekeeper\Base
             array('name' => 'perm2', 'description' => 'Permission #2')
         );
 
-        $ds = $this->buildMock($return, 'fetch');
+        $ds = $this->buildStub($return, 'fetch');
         $permissions = new PermissionCollection($ds);
 
         $permissions->findByGroupId($groupId);
@@ -23,9 +26,10 @@ class PermissionCollectionTest extends \Psecio\Gatekeeper\Base
     }
 
     /**
-     * Test to ensure permissions are returned when searched by child id
-     */
-    public function testFindChidlrenByPermissionId()
+    * Test to ensure permissions are returned when searched by child id
+    */
+    #[Test]
+    public function testFindChidlrenByPermissionId(): void
     {
         $permId = 1;
         $return = array(
@@ -33,7 +37,7 @@ class PermissionCollectionTest extends \Psecio\Gatekeeper\Base
             array('name' => 'perm2', 'description' => 'Permission #2')
         );
 
-        $ds = $this->buildMock($return, 'fetch');
+        $ds = $this->buildStub($return, 'fetch');
         $permissions = new PermissionCollection($ds);
 
         $permissions->findChildrenByPermissionId($permId);

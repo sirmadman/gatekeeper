@@ -1,64 +1,67 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace Psecio\Gatekeeper\Restrict;
 
-use Psecio\Gatekeeper\Base;
-use Psecio\Gatekeeper\Restrict;
+use Psecio\Gatekeeper;
 use Psecio\Gatekeeper\Exception\DataNotFoundException;
 
-class IpTest extends Base
+class IpTest extends Gatekeeper\Base
 {
     /**
     * Test that an exception is thrown when the remote address cannot be found
     *
     * @expectedException \Psecio\Gatekeeper\Exception\DataNotFoundException
     */
-    public function testEvaluateNoAddress()
+    #[Test]
+    public function testEvaluateNoAddress(): void
     {
-        $ip = new Ip(array());
-        $this->expectException(DataNotFoundException::class);
+        $ip = new Gatekeeper\Restrict\Ip(array());
+        $this->expectException(Gatekeeper\Exception\DataNotFoundException::class);
         $ip->evaluate();
     }
 
     /**
     * Test that an "Allowed" valid match returns true
     */
-    public function testEvaluateAllowMatch()
+    #[Test]
+    public function testEvaluateAllowMatch(): void
     {
         $_SERVER['REMOTE_ADDR'] = '192.168.1.1';
         $config = array(
             'ALLOW' => array('192.168.*')
         );
 
-        $ip = new Ip($config);
+        $ip = new Gatekeeper\Restrict\Ip($config);
         $this->assertTrue($ip->evaluate());
     }
 
     /**
     * Test that a false is returned when a "deny" match is found
     */
-    public function testEvaluateDenyMatch()
+    #[Test]
+    public function testEvaluateDenyMatch(): void
     {
         $_SERVER['REMOTE_ADDR'] = '192.168.1.1';
         $config = array(
             'DENY' => array('192.168.*')
         );
 
-        $ip = new Ip($config);
+        $ip = new Gatekeeper\Restrict\Ip($config);
         $this->assertFalse($ip->evaluate());
     }
 
     /**
     * Test that a false is returned on an "allow" with no match
     */
-    public function testEvaluateAllowNoMatch()
+    #[Test]
+    public function testEvaluateAllowNoMatch(): void
     {
         $_SERVER['REMOTE_ADDR'] = '192.168.1.1';
         $config = array(
             'ALLOW' => array('10.0.*')
         );
 
-        $ip = new Ip($config);
+        $ip = new Gatekeeper\Restrict\Ip($config);
         $this->assertFalse($ip->evaluate());
     }
 }

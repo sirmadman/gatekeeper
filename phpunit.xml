@@ -3,7 +3,7 @@
     backupGlobals="false"
     bootstrap="tests/bootstrap.php"
     colors="true"
-    xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/10.4/phpunit.xsd"
+    xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/13.5/phpunit.xsd"
     cacheDirectory=".phpunit.cache"
     testdox="false"
     displayDetailsOnTestsThatTriggerErrors="true"

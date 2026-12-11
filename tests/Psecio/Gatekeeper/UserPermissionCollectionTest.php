@@ -1,13 +1,16 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace Psecio\Gatekeeper;
 
-class UserPermissionCollectionTest extends \Psecio\Gatekeeper\Base
+use Psecio\Gatekeeper;
+
+class UserPermissionCollectionTest extends Gatekeeper\Base
 {
     /**
-     * Test the location of permissions of a member by ID
-     */
-    public function testFindPermissionsByUserId()
+    * Test the location of permissions of a member by ID
+    */
+    #[Test]
+    public function testFindPermissionsByUserId(): void
     {
         $userId = 1;
         $return = array(
@@ -15,7 +18,7 @@ class UserPermissionCollectionTest extends \Psecio\Gatekeeper\Base
             array('name' => 'perm2', 'description' => 'Permission #2')
         );
 
-        $ds = $this->buildMock($return, 'fetch');
+        $ds = $this->buildStub($return, 'fetch');
         $permissions = new UserPermissionCollection($ds);
 
         $permissions->findByUserId($userId);
@@ -23,9 +26,10 @@ class UserPermissionCollectionTest extends \Psecio\Gatekeeper\Base
     }
 
     /**
-     * Test the creation of a user permission relation by permission ID
-     */
-    public function testCreateUserPermissionById()
+    * Test the creation of a user permission relation by permission ID
+    */
+    #[Test]
+    public function testCreateUserPermissionById(): void
     {
         $return = array(
             array('id' => 1, 'name' => 'perm5')
@@ -42,9 +46,10 @@ class UserPermissionCollectionTest extends \Psecio\Gatekeeper\Base
     }
 
     /**
-     * Test the creation of a user permission relation by permission model instance
-     */
-    public function testCreateUserPermissionByModel()
+    * Test the creation of a user permission relation by permission model instance
+    */
+    #[Test]
+    public function testCreateUserPermissionByModel(): void
     {
         $return = array(
             array('id' => 1, 'name' => 'perm5'),

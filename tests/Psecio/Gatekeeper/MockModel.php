@@ -1,10 +1,10 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace Psecio\Gatekeeper;
 
-use Psecio\Gatekeeper\Model\Mysql;
+use Psecio\Gatekeeper;
 
-class MockModel extends Mysql
+class MockModel extends Gatekeeper\Model\Mysql
 {
     protected $tableName = 'test';
 

@@ -1,26 +1,30 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace Psecio\Gatekeeper;
 
-class PermissionModelTest extends \Psecio\Gatekeeper\Base
+use Psecio\Gatekeeper;
+
+final class PermissionModelTest extends Gatekeeper\Base
 {
     /**
-     * Test the addition of a child by ID to a permission
-     */
-    public function testAddChildByIdValid()
+    * Test the addition of a child by ID to a permission
+    */
+    #[Test]
+    public function testAddChildByIdValid(): void
     {
-        $ds = $this->buildMock(true, 'save');
+        $ds = $this->buildStub(true, 'save');
         $perm = new PermissionModel($ds, array('id' => 1234));
 
         $this->assertTrue($perm->addChild(1));
     }
 
     /**
-     * Test the addition of a child by model instance to a permission
-     */
-    public function testAddChildByModelValid()
+    * Test the addition of a child by model instance to a permission
+    */
+    #[Test]
+    public function testAddChildByModelValid(): void
     {
-        $ds = $this->buildMock(true, 'save');
+        $ds = $this->buildStub(true, 'save');
         $perm1 = new PermissionModel($ds, array('id' => 1234));
         $perm2 = new PermissionModel($ds, array('id' => 4321));
 
@@ -28,72 +32,89 @@ class PermissionModelTest extends \Psecio\Gatekeeper\Base
     }
 
     /**
-     * Test the invalid addition of a permission by ID
-     */
-    public function testAddChildByIdInvalid()
+    * Test the invalid addition of a permission by ID
+    */
+    #[Test]
+    public function testAddChildByIdInvalid(): void
     {
-        $ds = $this->buildMock(true, 'save');
+        $ds = $this->buildStub(true, 'save');
         $perm = new PermissionModel($ds);
 
         $this->assertFalse($perm->addChild(1));
     }
 
     /**
-     * Test the valid addition of a child by ID
-     */
-    public function testRemoveChildByIdValid()
+    * Test the valid addition of a child by ID
+    */
+    #[Test]
+    public function testRemoveChildByIdValid(): void
     {
-        $ds = $this->getMockBuilder('\Psecio\Gatekeeper\DataSource\Mysql')
-            ->disableOriginalConstructor()
-            ->onlyMethods(array('find', 'delete'))
-            ->getMock();
+        $ds = $this->getMockBuilder(Gatekeeper\DataSource\Mysql::class)
+        ->disableOriginalConstructor()
+        ->onlyMethods(array('find', 'delete'))
+        ->getMock();
 
         $perm = new PermissionModel($ds, array('id' => 1234));
 
-        $ds->method('find')->willReturn($perm);
-        $ds->method('delete')->willReturn(true);
+        $ds
+        ->expects($this->once())
+        ->method('find')
+        ->willReturn($perm);
+        $ds
+        ->expects($this->once())
+        ->method('delete')
+        ->willReturn(true);
 
         $this->assertTrue($perm->removeChild(1));
     }
 
     /**
-     * Test the valid removal of a child by model instance
-     */
-    public function testRemoveChildByModelValid()
+    * Test the valid removal of a child by model instance
+    */
+    #[Test]
+    public function testRemoveChildByModelValid(): void
     {
-        $ds = $this->getMockBuilder('\Psecio\Gatekeeper\DataSource\Mysql')
-            ->disableOriginalConstructor()
-            ->onlyMethods(array('find', 'delete'))
-            ->getMock();
+        $ds = $this->getMockBuilder(Gatekeeper\DataSource\Mysql::class)
+        ->disableOriginalConstructor()
+        ->onlyMethods(array('find', 'delete'))
+        ->getMock();
 
         $perm1 = new PermissionModel($ds, array('id' => 1234));
         $perm2 = new PermissionModel($ds);
 
-        $ds->method('find')->willReturn($perm1);
-        $ds->method('delete')->willReturn(true);
+        $ds
+        ->expects($this->once())
+        ->method('find')
+        ->willReturn($perm1);
+        $ds
+        ->expects($this->once())
+        ->method('delete')
+        ->willReturn(true);
 
         $this->assertTrue($perm1->removeChild($perm2));
     }
 
     /**
-     * Test the invalid removal of a child by ID
-     */
-    public function testRemoveChildByIdInvalid()
+    * Test the invalid removal of a child by ID
+    */
+    #[Test]
+    public function testRemoveChildByIdInvalid(): void
     {
-        $ds = $this->getMockBuilder('\Psecio\Gatekeeper\DataSource\Mysql')
-            ->disableOriginalConstructor()
-            ->getMock();
+        $ds = $this->getStubBuilder(Gatekeeper\DataSource\Mysql::class)
+        ->disableOriginalConstructor()
+        ->getStub();
 
         $perm = new PermissionModel($ds);
         $this->assertFalse($perm->removeChild(1));
     }
 
     /**
-     * Test that a permission is not expired
-     */
-    public function testPermissionNotExpired()
+    * Test that a permission is not expired
+    */
+    #[Test]
+    public function testPermissionNotExpired(): void
     {
-        $ds = $this->buildMock(true);
+        $ds = $this->buildStub(true);
         $perm = new PermissionModel($ds, [
             'id' => 1234,
             'expire' => strtotime('+1 day')
@@ -103,11 +124,12 @@ class PermissionModelTest extends \Psecio\Gatekeeper\Base
     }
 
     /**
-     * Test that a permission is marked as expired
-     */
-    public function testPermissionIsExpired()
+    * Test that a permission is marked as expired
+    */
+    #[Test]
+    public function testPermissionIsExpired(): void
     {
-        $ds = $this->buildMock(true);
+        $ds = $this->buildStub(true);
         $perm = new PermissionModel($ds, [
             'id' => 1234,
             'expire' => strtotime('-1 day')
